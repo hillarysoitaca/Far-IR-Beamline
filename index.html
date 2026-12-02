@@ -1,0 +1,349 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>CLS News Carousel</title>
+
+<style>
+:root {
+  --navy: #000c34;
+  --blue: #005eb8;
+  --purple: #512d6d;
+  --light: #f3f5f8;
+  --radius: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  color: var(--navy);
+  background: transparent;
+}
+
+.carousel {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 7;
+  min-height: 190px;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--light);
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .5s ease;
+}
+
+.slide.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.slide a {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.arrow {
+  position: absolute;
+  z-index: 5;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255,255,255,.9);
+  color: var(--navy);
+  font-size: 25px;
+  cursor: pointer;
+}
+
+.prev { left: 12px; }
+.next { right: 12px; }
+
+.caption {
+  padding: 4px 2px;
+}
+
+.title {
+  display: block;
+  color: var(--blue);
+  font-size: 21px;
+  font-weight: 700;
+  text-decoration: none;
+  line-height: 1.4;
+}
+
+.title:hover {
+  text-decoration: underline;
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.date {
+  font-size: 13px;
+  color: #667085;
+}
+
+.dots {
+  display: flex;
+  gap: 7px;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border: 0;
+  border-radius: 50%;
+  background: #c7ccd4;
+  cursor: pointer;
+  padding: 0;
+}
+
+.dot.active {
+  background: var(--purple);
+}
+
+@media(max-width:600px) {
+  .stage {
+    aspect-ratio: 4 / 3;
+  }
+
+  .title {
+    font-size: 17px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="carousel" id="carousel">
+
+  <div class="stage" id="stage">
+    <button class="arrow prev" id="prev"
+      aria-label="Previous story">‹</button>
+
+    <button class="arrow next" id="next"
+      aria-label="Next story">›</button>
+  </div>
+
+  <div class="caption">
+    <a class="title" id="title" href="#"></a>
+
+    <div class="meta">
+      <span class="date" id="date"></span>
+      <div class="dots" id="dots"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function() {
+
+  const DATA_URL = "./news.json";
+  const INTERVAL = 6000;
+  const MAX_ITEMS = 10;
+
+  const stage = document.getElementById("stage");
+  const title = document.getElementById("title");
+  const date = document.getElementById("date");
+  const dotsContainer = document.getElementById("dots");
+
+  let items = [];
+  let slides = [];
+  let dots = [];
+  let current = 0;
+  let timer = null;
+  let paused = false;
+
+  function safeUrl(value) {
+    try {
+      const url = new URL(value, location.href);
+      return ["https:", "http:"].includes(url.protocol)
+        ? url.href : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function showSlide(index) {
+    if (!items.length) return;
+
+    current = (index + items.length) % items.length;
+
+    slides.forEach((slide, i) => {
+      slide.classList.toggle("active", i === current);
+    });
+
+    dots.forEach((dot, i) => {
+      dot.classList.toggle("active", i === current);
+      dot.setAttribute("aria-current",
+        i === current ? "true" : "false");
+    });
+
+    title.textContent = items[current].title;
+    title.href = safeUrl(items[current].url) || "#";
+    date.textContent = items[current].date || "";
+
+    restart();
+  }
+
+  function restart() {
+    clearInterval(timer);
+
+    if (!paused && items.length > 1 &&
+        !window.matchMedia(
+          "(prefers-reduced-motion: reduce)"
+        ).matches) {
+      timer = setInterval(() => {
+        showSlide(current + 1);
+      }, INTERVAL);
+    }
+  }
+
+  function buildCarousel(data) {
+    items = (data.items || [])
+      .filter(item =>
+        item.title && safeUrl(item.url)
+      )
+      .slice(0, MAX_ITEMS);
+
+    if (!items.length) {
+      stage.innerHTML = "No news available.";
+      return;
+    }
+
+    items.forEach((item, i) => {
+
+      const slide = document.createElement("div");
+      slide.className = "slide";
+
+      const link = document.createElement("a");
+      link.href = safeUrl(item.url);
+      link.target = "_top";
+      link.rel = "noopener";
+
+      if (item.image && safeUrl(item.image)) {
+        const img = document.createElement("img");
+        img.src = safeUrl(item.image);
+        img.alt = item.title;
+        img.loading = i === 0 ? "eager" : "lazy";
+
+        img.onerror = () => {
+          img.remove();
+          slide.style.background = "#000c34";
+        };
+
+        link.appendChild(img);
+      }
+
+      slide.appendChild(link);
+      stage.insertBefore(slide,
+        document.getElementById("prev"));
+
+      slides.push(slide);
+
+      const dot = document.createElement("button");
+      dot.className = "dot";
+      dot.type = "button";
+      dot.setAttribute("aria-label",
+        "Show story " + (i + 1));
+
+      dot.addEventListener("click", () => showSlide(i));
+
+      dotsContainer.appendChild(dot);
+      dots.push(dot);
+    });
+
+    showSlide(0);
+  }
+
+  document.getElementById("prev").onclick =
+    () => showSlide(current - 1);
+
+  document.getElementById("next").onclick =
+    () => showSlide(current + 1);
+
+  const carousel = document.getElementById("carousel");
+
+  carousel.addEventListener("mouseenter", () => {
+    paused = true;
+    clearInterval(timer);
+  });
+
+  carousel.addEventListener("mouseleave", () => {
+    paused = false;
+    restart();
+  });
+
+  // Keyboard navigation
+  carousel.addEventListener("keydown", event => {
+    if (event.key === "ArrowLeft") showSlide(current - 1);
+    if (event.key === "ArrowRight") showSlide(current + 1);
+  });
+
+  // Mobile swipe
+  let startX = 0;
+
+  stage.addEventListener("touchstart", event => {
+    startX = event.touches[0].clientX;
+  }, { passive: true });
+
+  stage.addEventListener("touchend", event => {
+    const difference = event.changedTouches[0].clientX - startX;
+
+    if (Math.abs(difference) > 40) {
+      showSlide(current + (difference < 0 ? 1 : -1));
+    }
+  }, { passive: true });
+
+  fetch(DATA_URL + "?t=" + Date.now())
+    .then(response => {
+      if (!response.ok) throw new Error("Unable to load news");
+      return response.json();
+    })
+    .then(buildCarousel)
+    .catch(error => {
+      console.error(error);
+      stage.textContent = "Unable to load news.";
+    });
+
+})();
+</script>
+
+</body>
+</html>
