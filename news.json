@@ -1,0 +1,23 @@
+
+{
+  "items": [
+    {
+      "title": "New research breakthrough at Canadian Light Source",
+      "url": "https://www.lightsource.ca/",
+      "date": "December 2, 2026",
+      "image": "images/story-1.jpg"
+    },
+    {
+      "title": "Discover the latest developments across our Beamlines",
+      "url": "https://www.lightsource.ca/",
+      "date": "November 25, 2026",
+      "image": "images/story-2.jpg"
+    },
+    {
+      "title": "CLS welcomes new research collaborations",
+      "url": "https://www.lightsource.ca/",
+      "date": "November 18, 2026",
+      "image": "images/story-3.jpg"
+    }
+  ]
+}
