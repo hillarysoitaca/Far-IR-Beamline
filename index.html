@@ -254,8 +254,8 @@ body {
 
       const link = document.createElement("a");
       link.href = safeUrl(item.url);
-      link.target = "_topk";
-      link.rel = "noopener";
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
 
       if (item.image && safeUrl(item.image)) {
         const img = document.createElement("img");
