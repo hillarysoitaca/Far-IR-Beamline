@@ -217,7 +217,7 @@ body {
 
     title.textContent = items[current].title;
     title.href = safeUrl(items[current].url) || "#";
-    title.target = "_blank";
+    title.target = "_top";
     title.rel = "noopener noreferrer";
     date.textContent = items[current].date || "";
 
@@ -256,7 +256,7 @@ body {
 
       const link = document.createElement("a");
       link.href = safeUrl(item.url);
-      link.target = "_blank";
+      link.target = "_top";
       link.rel = "noopener noreferrer";
 
       if (item.image && safeUrl(item.image)) {
