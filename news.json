@@ -2,22 +2,16 @@
 {
   "items": [
     {
-      "title": "New research breakthrough at Canadian Light Source",
-      "url": "https://www.lightsource.ca/",
+      "title": "Welcome to the New Far-Infrared beamline Website",
+      "url": "https://farir.scroll.site/far-infrared-spectroscopy/far-infrared-beamline",
       "date": "December 2, 2026",
       "image": "images/story-1.jpg"
     },
     {
-      "title": "Discover the latest developments across our Beamlines",
-      "url": "https://www.lightsource.ca/",
+      "title": "Call for Papers: Colin M. Western Memorial Issue of Journal of Molecular Spectroscopy",
+      "url": "https://farir.lightsource.ca/research-highlights/#call-papers-colin-m-western-memorial-issue-journal",
       "date": "November 25, 2026",
       "image": "images/story-2.jpg"
-    },
-    {
-      "title": "CLS welcomes new research collaborations",
-      "url": "https://www.lightsource.ca/",
-      "date": "November 18, 2026",
-      "image": "images/story-3.jpg"
     }
   ]
 }
