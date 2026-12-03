@@ -217,6 +217,8 @@ body {
 
     title.textContent = items[current].title;
     title.href = safeUrl(items[current].url) || "#";
+    title.target = "_blank";
+    title.rel = "noopener noreferrer";
     date.textContent = items[current].date || "";
 
     restart();
